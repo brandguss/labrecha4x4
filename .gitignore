@@ -1,0 +1,9 @@
+node_modules/
+pruebas/
+modelos/*.v
+modelos/*.i
+modelos/*.jpeg
+modelos/*.png
+modelos/*.webp
+__pycache__/
+.DS_Store

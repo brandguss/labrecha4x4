@@ -1,0 +1,7 @@
+import{MeshoptSimplifier as S}from'meshoptimizer';import fs from'fs';import zlib from'zlib';await S.ready;
+const p='../src/39_autos.js',s=fs.readFileSync(p,'utf8'),i=s.indexOf('{'),j=s.lastIndexOf('}')+1,A=JSON.parse(s.slice(i,j));
+for(const k in A){const a=A[k],b=zlib.gunzipSync(Buffer.from(a.g,'base64')),n=a.nv,q=new Uint16Array(b.buffer.slice(b.byteOffset,b.byteOffset+n*6)),no=new Int8Array(b.buffer.slice(b.byteOffset+n*6,b.byteOffset+n*9)),uv=new Uint16Array(b.buffer.slice(b.byteOffset+n*9,b.byteOffset+n*13)),I=new Uint32Array(new Uint16Array(b.buffer.slice(b.byteOffset+n*13,b.byteOffset+n*13+a.ni*2)));
+ const P=new Float32Array(n*3),T=new Float32Array(n*5);for(let c=0;c<3;c++){let v=0;for(let i=0;i<n;i++){v=(v+q[c*n+i])&65535;P[i*3+c]=a.mn[c]+v*(a.mx[c]-a.mn[c])/65535;T[i*5+c]=no[c*n+i]/127}}for(let c=0;c<2;c++){let v=0;for(let i=0;i<n;i++){v=(v+uv[c*n+i])&65535;T[i*5+3+c]=v/65535}}
+ a.lo=[];for(const[r,e]of[[.2,.012]]){const[o,er]=S.simplifyWithAttributes(I,P,3,T,5,[.15,.15,.15,.6,.6],null,Math.floor(I.length*r/3)*3,e,[]);const u=new Uint16Array(o);a.lo.push([u.length,zlib.gzipSync(Buffer.from(u.buffer),{level:9}).toString('base64')]);console.log(k,I.length/3,'->',o.length/3)}{const[o,er]=S.simplifySloppy(I,P,3,null,900*3,.2);const u=new Uint16Array(o);a.lo.push([u.length,zlib.gzipSync(Buffer.from(u.buffer),{level:9}).toString('base64')]);console.log('  lejos',o.length/3,er.toFixed(3))}}
+fs.writeFileSync('../src/39_autos.js'
+,s.slice(0,i)+JSON.stringify(A)+s.slice(j));console.log(fs.statSync('../src/39_autos.js').size,s.length)
