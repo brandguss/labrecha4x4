@@ -8,3 +8,4 @@ modelos/*.webp
 __pycache__/
 .DS_Store
 node_modules
+*.whl
