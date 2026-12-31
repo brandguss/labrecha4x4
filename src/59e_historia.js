@@ -17,7 +17,7 @@ const CAPS=[
  {n:'Sierra fría',d:'Arriba no hay señal ni grúa. Solo tu troca.',pago:16000,o:[{t:'Llega al Volcán El Bravo',v:'volcan'},{t:'Llega a Las Cabañas',v:'cabanas'},{t:'Entrega 2 cargas pesadas',m:2,e:'entrega',f:d=>d.tipo=='pesada'},{t:'Queda entre los 2 primeros en Subida al Volcán',e:'carrera',i:6,f:d=>d.i==6&&d.lugar<=2}]},
  {n:'La Travesía',d:'La sierra se quedó sin medicinas. Del puerto al pico, con lo que caiga.',pago:0,o:[{t:'Lleva las medicinas de Puerto Arena a Pico Nevado',e:'travesia',ir:'puerto'}]}];
 /* cada troca nueva se vende cuando ya te ganaste el capítulo */
-const TROCAP=[0,1,0,3,2,5,4,2],traba=k=>flota.has(k)||cap.n>=TROCAP[k]?'':`Termina el capítulo ${TROCAP[k]}`;
+const TROCAP=[0,1,0,3,2,5,4,2,0,0,1,2,3,3,4],traba=k=>flota.has(k)||cap.n>=TROCAP[k]?'':`Termina el capítulo ${TROCAP[k]}`;
 const metas=()=>CAPS[cap.n]?.o||[],listo=(o,i)=>o.v?vistos.has(o.v):(cap.p[i]||0)>=(o.m||1);
 let capV='';const guardaCap=()=>guarda.set('cap',cap);
 function subeRep(n){const a=nivel();cap.rep+=Math.round(n);guardaCap();if(nivel()>a){setTimeout(()=>avisa(`Ya eres ${TITULOS[nivel()].toLowerCase()}. Los encargos te pagan ${nivel()*5}% más`,3.4),3300)}}

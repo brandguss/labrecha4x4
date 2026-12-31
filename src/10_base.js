@@ -14,7 +14,7 @@ const guarda={resp:null,
 const TIPS=['La carretera es más rápida, la brecha es más corta.','Si se atasca, busca un árbol: el winch te saca.','Los auxilios del mapa pagan bien y están cerca del camino.','Con lluvia las llantas resbalan más. Frena antes de la curva.','En el taller también se reparan los golpes.','Toca el centro del volante para pitar.','En la arena, bájale aire a las llantas y no sueltes el gas.','La carga frágil siente cada golpe. Llévala con calma.','Tu partida se guarda sola, también el encargo que llevas.'];let nTip=Math.random()*9|0;const progreso=async(p,t)=>{if(p<4||p>55)$('cargaTip').textContent=TIPS[nTip++%TIPS.length];$('barra').firstChild.style.width=p+'%';$('cargaTxt').textContent=t;await new Promise(r=>setTimeout(r,16))};
 
 /* ───────── Ajustes de manejo y sonido ───────── */
-const AJ={ctrl:'volante',sens:1,trans:'auto',estilo:'normal',autogas:false,clima:'auto',brillo:1,hora:'auto',mudo:false,voz:true,guia:true,locutor:false,ritmo:'auto',cuenta:false,sacude:true,vibra:true,motor:1,musica:.55,tam:1,...guarda.get('ajustes',{})};
+const AJ={ctrl:'volante',sens:1,trans:'auto',estilo:'normal',autogas:false,clima:'auto',brillo:1,hora:'auto',mudo:false,voz:true,guia:true,locutor:false,ritmo:'auto',cuenta:false,sacude:true,vibra:true,part:'normal',motor:1,musica:.55,tam:1,...guarda.get('ajustes',{})};
 const ESTILOS={facil:[20,22],normal:[15,16.5],real:[2.5,9]};
 const aplicaAj=()=>{[AJ.asist,AJ.agarre]=ESTILOS[AJ.estilo]||ESTILOS.normal;const{asist,agarre,...q}=AJ;guarda.set('ajustes',q)};aplicaAj();
 
