@@ -37,7 +37,7 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(62,1,.25,2400);
 const EL=21*Math.PI/180,AZ=20*Math.PI/180;
 const SOL=new T.Vector3(-Math.cos(EL)*Math.cos(AZ),Math.sin(EL),Math.cos(EL)*Math.sin(AZ));
 const SOLC=new T.Color(1,.6,.32);
-const U={uT:{value:0},uH:{value:null},uMac:{value:null},uSpl:{value:null},uRoad:{value:null},uSol:{value:SOL},uCar:{value:new T.Vector4()},uNub:{value:0},uLlu:{value:0},uMoj:{value:0},uVi:{value:1},uFo:{value:new T.Vector3()},uBio:{value:null},uAsf:{value:null},uTA:{value:null},uNoc:{value:0},uFar:{value:0},uFaD:{value:new T.Vector3(0,0,1)},uFa1:{value:new T.Vector3()},uFa2:{value:new T.Vector3()},uRip:{value:1},tR:{value:null},mR:{value:null},uEsp:{value:0},uEy:{value:0},uDes:{value:1},uRef:{value:1},uWet:{value:1}};
+const U={uT:{value:0},uH:{value:null},uMac:{value:null},uSpl:{value:null},uRoad:{value:null},uSol:{value:SOL},uCar:{value:new T.Vector4()},uNub:{value:0},uLlu:{value:0},uMoj:{value:0},uVi:{value:1},uFo:{value:new T.Vector3()},uBio:{value:null},uAsf:{value:null},uTA:{value:null},uNoc:{value:0},uFar:{value:0},uFaD:{value:new T.Vector3(0,0,1)},uFa1:{value:new T.Vector3()},uFa2:{value:new T.Vector3()},uRip:{value:1},tR:{value:null},mR:{value:new T.Matrix4()},uEsp:{value:0},uEy:{value:0},uDes:{value:1},uRef:{value:1},uWet:{value:1}};
 
 /* ───────── Ruido ───────── */
 let semilla=77123;const rnd=()=>{semilla=(semilla*1664525+1013904223)>>>0;return semilla/4294967296};
