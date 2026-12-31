@@ -8,7 +8,8 @@ D=[('alacran','dune_buggy_rollcage',3.5,-.684,.703,.25,.33,.65,[(.17,-.02)],[(.4
 ('coyote','tactical_camo_4x4_suv',4.75,-.57,.57,.215,.32,.505,[(.29,-.13)],[(.38,-.1)],1024,(62,100,45)),
 ('jefa','armored_tactical_suv_black',5.3,-.557,.627,.2,.29,.5,[(.31,-.2)],[(.4,-.13)],1024,(62,64,66)),
 ('burra','expedition_4x4_heavy_truck',6.0,-.55,.475,.225,.225,.45,[(.28,-.115)],[(.36,-.2)],1024,(212,188,145)),
-('morena','brown-suv',4.8,-.576,.589,.193,.27,.45,[(.3,-.0)],[(.38,.03)],256,(170,110,75))]
+('morena','brown-suv',4.8,-.576,.589,.193,.27,.45,[(.3,-.0)],[(.38,.03)],256,(170,110,75)),
+('chayota','granja',5.1,-.526,.6,.171,.255,.4,[(.29,-.06)],[(.36,-.04)],1024,(84,122,160))]
 sal={};prev=[]
 for nm,f,Lg,zr,zf,R0,xi,xo,FA,CA,TX,col in D:
     a=np.fromfile(f+'.v','f4').reshape(-1,8).astype('f8');I=np.fromfile(f+'.i','u4').reshape(-1,3).astype(int);P=a[:,:3]
@@ -58,7 +59,38 @@ for nm,f,Lg,zr,zf,R0,xi,xo,FA,CA,TX,col in D:
     # orden de vértices por uso: comprime mejor
     geo=gzip.compress(np.diff(np.c_[np.zeros((3,1),int),qi.T.astype(int)],axis=1).astype('<i4').astype('<u2').tobytes()+ni.T.tobytes()+np.diff(np.c_[np.zeros((2,1),int),uv.T.astype(int)],axis=1).astype('<i4').astype('<u2').tobytes()+I2.astype('<u2').tobytes(),9)
     inf.update(nv=len(us),ni=int(I2.size),mn=[round(x,4) for x in mn.tolist()],mx=[round(x,4) for x in mx.tolist()],g=base64.b64encode(geo).decode(),t=[base64.b64encode(x).decode() for x in tex]);sal[nm]=inf
-    0 and print(nm,{k:w for k,w in inf.items() if k not in('g','t')},[len(geo)//1024]+[len(x)//1024 for x in tex],'quitados',quita.sum(),[tuple(round(x,3) for x in w) for w in W])
+    nm=='chayota' and print(nm,{k:w for k,w in inf.items() if k not in('g','t')},[len(geo)//1024]+[len(x)//1024 for x in tex],'quitados',quita.sum(),[tuple(round(x,3) for x in w) for w in W])
     prev.append(np.concatenate([np.asarray(im.resize((256,256))),np.repeat(np.asarray(Image.fromarray((mk*255).astype('u1')).resize((256,256)))[...,None],3,2)],0))
-js='/* Vehículos: modelos de Mint (mint.gg), CC0 1.0. Se separaron las llantas y se comprimieron. */\nconst AUTOS_='+json.dumps(sal,separators=(',',':'))+';\n'
+
+# ── cuerpos de BridgeSketch 3D (hechos a partir de modelos CC0 de Mint): frente en +x, llantas marcadas por vértice
+import os
+MA=json.load(open('cuerpos/vehicles.json'));BI=open('cuerpos/vehicles.bin','rb').read()
+def srgb(h):return ((np.array([int(h[i:i+2],16) for i in(1,3,5)])/255.)**2.2)
+for nm,f,esc,pint in [('tunda','pickup',1,'#e9e9e6'),('tacuacha','pickup2',.95,'#8f9aa0'),('rafa','suv',1,'#b9c3c9'),('foranea','suv2',1,'#23402f'),('esprinta','van',1.02,'#eceef0'),('elfo','truck',.92,'#f0efe9')]:
+    m=MA[f];n=m['vertices'];o=m['offset'];p=np.frombuffer(BI,'<i2',n*3,o).reshape(n,3)/4000.;o+=-(-n*6//4)*4
+    nw=np.frombuffer(BI,'i1',n*4,o).reshape(n,4);o+=n*4;uv=np.frombuffer(BI,'<u2',n*2,o).reshape(n,2)/65535.;o+=n*4;I=np.frombuffer(BI,'<u2',m['indices'],o).reshape(-1,3).astype(int)
+    w=nw[:,3];ru=w>0;zf,zr=m['wheels'][0][0],m['wheels'][1][0];R=m['wheels'][0][2];ej=m['wheels'][0][1];lat=np.abs(p[ru][:,2]);x0,x1=np.quantile(lat,.03),lat.max();xc=(zf+zr)/2
+    I2=I[~ru[I].any(1)];us=np.unique(I2);mp=np.zeros(n,int);mp[us]=np.arange(len(us));I2=mp[I2]
+    P=np.c_[-p[:,2],p[:,1]-ej,p[:,0]-xc]*esc;P[:,1]-=.26;N=np.c_[-nw[:,2],nw[:,1],nw[:,0]].astype('f8');q=P[us]
+    A=lambda t:Image.open(f'cuerpos/{f}_{t}.webp')
+    c=np.asarray(A('color').convert('RGBA')).astype('f4')/255;mk=np.clip((c[...,3]*2-1-.15)/.7,0,1);mk=mk*mk*(3-2*mk);lin=c[...,:3]**2.2;g=np.minimum(1.35,lin.mean(-1)/.604)[...,None]
+    lin=lin*(1-mk[...,None])+srgb(pint)*g*mk[...,None];im=Image.fromarray((np.clip(lin,0,1)**(1/2.2)*255).astype('u1'));lu=(lin@np.array([.3,.59,.11]))
+    rm=np.asarray(A('orm').convert('RGB')).copy();rm[...,0]=np.asarray(Image.fromarray((mk*255).astype('u1')).resize(rm.shape[1::-1],Image.LANCZOS))
+    # faros y calaveras: donde la textura de brillo prende
+    gl=np.asarray(A('glow').convert('RGB')).astype(int).sum(-1);G=gl[np.clip(((1-uv[:,1])*gl.shape[0]).astype(int),0,gl.shape[0]-1),np.clip((uv[:,0]*gl.shape[1]).astype(int),0,gl.shape[1]-1)];luz=(G>150)&~ru
+    def foco(d):
+        k=luz&(np.sign(P[:,2])==d)&(np.abs(P[:,2])>1.4)&(P[:,0]>.3);xy=np.median(P[k],0) if k.sum()>2 else np.array([m['size'][2]*.36*esc,.35,0]);r=(np.hypot(P[:,0]-xy[0],P[:,1]-xy[1])<.1)&~ru;z=(P[r][:,2]*d).max()*d if r.sum() else (q[:,2].max() if d>0 else q[:,2].min())
+        print('  luz',d,int(k.sum()),xy.round(2),round(float(z),2));return[[round(float(s*xy[0]),3),round(float(xy[1]),3),round(float(z),3)] for s in(1,-1)]
+    inf={'R':round(R*esc,3),'W':round((x1-x0)*esc,3),'tw':round((x0+x1)*esc,3),'wb':round((zf-zr)*esc,3),'nose':round(q[:,2].max(),3),'tail':round(q[:,2].min(),3),'hw':round(float(min(np.quantile(np.abs(q[:,0]),.97),x1*esc+.05)),3),'al':round(q[:,1].max(),3),'bajo':round(float(np.quantile(q[:,1],.02)),3),'L':foco(1),'C':foco(-1),'lm':round(float((lu*mk).sum()/mk.sum()),4)}
+    if nm=='elfo':inf['L']=[[.74,.16,3.24],[-.74,.16,3.24]];inf['C']=[[.86,-.02,-3.66],[-.86,-.02,-3.66]]
+    print(nm,inf)
+    def wp(i,ql):
+        b=io.BytesIO();i.save(b,'WEBP',quality=ql,method=6);return b.getvalue()
+    tex=[wp(im,82),wp(A('normal').convert('RGB'),76),wp(Image.fromarray(rm),84)]
+    # la textura de origen se lee de abajo hacia arriba
+    u=np.c_[uv[us][:,0],1-uv[us][:,1]];mn,mx=q.min(0),q.max(0);qi=np.round((q-mn)/(mx-mn)*65535).astype('<u2');N=N[us];ni=np.round(N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-6)*127).astype('i1');uq=np.round(np.clip(u,0,1)*65535).astype('<u2')
+    geo=gzip.compress(np.diff(np.c_[np.zeros((3,1),int),qi.T.astype(int)],axis=1).astype('<i4').astype('<u2').tobytes()+ni.T.tobytes()+np.diff(np.c_[np.zeros((2,1),int),uq.T.astype(int)],axis=1).astype('<i4').astype('<u2').tobytes()+I2.astype('<u2').tobytes(),9)
+    inf.update(nv=len(us),ni=int(I2.size),mn=[round(x,4) for x in mn.tolist()],mx=[round(x,4) for x in mx.tolist()],g=base64.b64encode(geo).decode(),t=[base64.b64encode(x).decode() for x in tex]);sal[nm]=inf
+    print('  KB',len(geo)//1024,[len(x)//1024 for x in tex],len(I2),'triángulos')
+js='/* Vehículos: modelos de Mint (mint.gg), CC0 1.0. Se separaron las llantas y se comprimieron. Seis cuerpos pasaron antes por BridgeSketch 3D (MIT, Anthony Chéruel). */\nconst AUTOS_='+json.dumps(sal,separators=(',',':'))+';\n'
 open('../src/39_autos.js','w').write(js);print(len(js)//1024,'KB');Image.fromarray(np.concatenate(prev,1)).save('vista.png')

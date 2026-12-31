@@ -11,7 +11,7 @@ Juego 3D de manejo todoterreno en mundo abierto. Corre en el navegador, en celul
 ## Qué trae
 
 - 26 lugares por descubrir y 10 tienditas La Pasadita
-- 8 vehículos con física de suspensión, daño, gasolina y modificaciones
+- 15 vehículos con física de suspensión, daño, gasolina y modificaciones
 - Historia de 6 capítulos, reputación, encargos y 8 carreras
 - Clima dinámico, noche y tormentas de arena
 - GPS con voz, winch, caravana, radio y modo foto
@@ -41,6 +41,7 @@ bash build.sh
 | `39_autos.js` | Modelos de vehículos comprimidos (generado) |
 | `40_trocas.js`, `45_fisica.js` | Vehículos y física |
 | `47_lugares.js`, `48_zonas.js`, `48b_tiendas.js` | Pueblo, lugares y tienditas |
+| `49_particulas.js` | Polvo, lodo, agua, humo, chispas y ambiente |
 | `50_fx.js`, `50b_radio.js` | Efectos visuales, sonido y radio |
 | `55_pie.js`, `57_dinero.js` | A pie, taller, encargos y carreras |
 | `58_clima.js`, `59_noche.js` | Clima, noche y cámara |
@@ -61,7 +62,7 @@ Las capturas quedan en `pruebas/`. `carrera.sh` corre las carreras con piloto au
 
 ## Rehacer los modelos
 
-Solo hace falta si cambias un archivo de `modelos/originales/`. Usa Python con numpy y Pillow.
+Solo hace falta si cambias un archivo de `modelos/originales/` o `modelos/cuerpos/`. Usa Python con numpy y Pillow.
 
 ```bash
 cd modelos && npm install && node lee.mjs && python3 hornea.py && node lod.mjs && cd .. && bash build.sh

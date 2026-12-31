@@ -1,6 +1,6 @@
 let ya=false,mapaAb=false,jugando=false,troca=guarda.get('troca2',0)%TROCAS.length,color=guarda.get('color',0)%COLORES.length,rutaSel=0,conCaravana=guarda.get('caravana',true),auto,modCam=0,faros;
 /* ───────── Flota propia, agencia, encargos y carreras ───────── */
-const CLASE=[['Buggy tubular',180,0],['4x4 descapotable',160,11000],['Cuatrimoto',50,5000],['Trepadora de piedras',420,42000],['Camioneta de expedición',240,19000],['Camioneta blindada',390,48000],['Camión casa 4x4',300,36000],['Camioneta familiar',190,14000]];
+const CLASE=[['Buggy tubular',180,0],['4x4 descapotable',160,11000],['Cuatrimoto',50,5000],['Trepadora de piedras',420,42000],['Camioneta de expedición',240,19000],['Camioneta blindada',390,48000],['Camión casa 4x4',300,36000],['Camioneta familiar',190,14000],['Crossover',170,7500],['Pickup clásica de rancho',195,9500],['Pickup mediana 4x4',278,27000],['Camioneta 4x4 de tres filas',270,24000],['Van de reparto',190,21000],['Pickup de trabajo pesado',389,39000],['Camión ligero de caja',210,33000]];
 const din=n=>'$'+Math.round(n).toLocaleString('es-MX');
 // quien ya jugaba conserva la troca que traía y las que modificó
 const flota=new Set(guarda.get('flota2',null)||[0]);if(!guarda.get('flota2',null)){/* lo invertido en los modelos viejos regresa en pesos */const v=guarda.get('flota',null);if(v){const P=[0,14000,0,38000,9000,15000,26000,75000,6000,24000,32000,48000];pesos+=v.reduce((a,k)=>a+(P[k]||0),0);guarda.set('pesos',pesos)}}flota.add(0);guarda.set('flota2',[...flota]);
@@ -8,7 +8,7 @@ if(!flota.has(troca))troca=[...flota][0];let mia=troca;
 const usaTroca=k=>{troca=mia=k;guarda.set('troca2',k)};
 function compraTroca(k){const p=CLASE[k][2];if(flota.has(k))return true;if(traba(k)){avisa(traba(k)+' para comprarla',2.4);return false}if(pesos<p){avisa('Te faltan '+din(p-pesos),2);return false}gana(-p);flota.add(k);guarda.set('flota2',[...flota]);avisa('¡'+TROCAS[k].n+' es tuya!',3);tin();return true}
 let agAb=false;function abreAgencia(v){agAb=v;$('agencia').hidden=!v;$('hud').hidden=v;sala.visible=v;hayPrev=false;if(v){vK=troca;verSala(vK);salaT.visible=true;pintaAgencia()}else{if(salaT)scene.remove(salaT);salaT=null;salaK=-1;U.uFo.value.set(cl.ni,cl.po,cl.nu)}}
-const ORDEN=[0,3,2,1,4,5,6,7];
+const ORDEN=[0,2,8,9,1,7,4,12,11,10,14,6,13,3,5];
 function pintaAgencia(){const t=TROCAS[vK],[c,h,p]=CLASE[vK],m=flota.has(vK),bar=(n,v)=>`<span class="st">${n}<i><u style="width:${v*100}%"></u></i></span>`;$('agP').textContent=lana();$('al').innerHTML=ORDEN.map(k=>`<button data-v="${k}" aria-pressed="${k==vK}"><b>${TROCAS[k].n}</b><small>${CLASE[k][0]}</small><span>${flota.has(k)?'Tuya':traba(k)?'Capítulo '+TROCAP[k]:din(CLASE[k][2])}</span></button>`).join('');
  $('agN').textContent=t.n;$('agD').textContent=`${c}, ${h} hp. ${t.d}`;$('agS').innerHTML=bar('Velocidad',t.est[0])+bar('Agarre',t.est[1])+bar('Subida',t.est[2])+bar('Carga',1.05-CARGAC[vK]*2.6);$('agC').innerHTML=COLORES.map((q,i)=>`<button class="col" style="background:${fondoC(q)}" data-v="${i}" aria-label="Color ${i+1}" aria-pressed="${i==color}"></button>`).join('');const b=$('agB');b.disabled=m?vK==troca:pesos<p||!!traba(vK);b.textContent=m?(vK==troca?'La traes puesta':'Usar esta'):traba(vK)?traba(vK):pesos<p?'Te faltan '+din(p-pesos):'Comprar, '+din(p)}
 /* encargos: carga de un lugar a otro */
@@ -18,7 +18,7 @@ const CTIPO={pueblo:'normal',gas:'pesada',baile:'fragil',rancho:'urgente',taller
 /* de paso siempre hay algo que mover, aunque no sea del lugar */
 const EXTRA=[['vidrios para ventana','fragil'],['cartones de huevo','fragil'],['pastel de quince años','fragil'],['hielo en barra','urgente'],['vacunas del veterinario','urgente'],['tortillas calientes','urgente'],['bultos de cemento','pesada'],['tambos de agua','pesada'],['varilla y alambre','pesada'],['ropa de paca','normal'],['costales de alimento','normal'],['correo','normal']];
 /* cuánto le pesa la carga a cada troca */
-const CARGAC=[.24,.2,.32,.2,.12,.1,.06,.15];
+const CARGAC=[.24,.2,.32,.2,.12,.1,.06,.15,.21,.1,.1,.13,.06,.08,.03];
 let encargo=null,ofertas={},cajas=null;
 function armaOferta(a,q,tipo,lejos){const D=l=>Math.hypot(l.x-a.x,l.z-a.z),c=LUGARES.filter(l=>l.id!=a.id&&D(l)>230&&(lejos?D(l)>900:D(l)<1500)),b=c[Math.random()*c.length|0],m=D(b),r=trazo(a.x,a.z,b.x,b.z),L=r?r.L.at(-1)+(r.fuera>14?r.fuera:0):m*1.5,T_=TIPO[tipo];return{a,b,m,L,q,tipo,lim:Math.round(L/T_.v+22),pago:Math.round((500+L*2.25)*T_.k*(1+.05*nivel())/50)*50}}
 function oferta(id){let o=ofertas[id];if(o)return o;const a=lug(id),x=[...EXTRA].sort(()=>Math.random()-.5),y=x.find(e=>e[1]!=x[0][1]&&e[1]!=CTIPO[id]);const z=x.find(e=>e[1]!=CTIPO[id]&&e[1]!=y[1]);return ofertas[id]=[armaOferta(a,CARGA[id],CTIPO[id]),armaOferta(a,...z),armaOferta(a,...y,1)].sort((p,q)=>p.L-q.L)}
