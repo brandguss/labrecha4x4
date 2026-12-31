@@ -11,7 +11,7 @@ Juego 3D de manejo todoterreno en mundo abierto. Corre en el navegador, en celul
 ## Qué trae
 
 - 26 lugares por descubrir y 10 tienditas La Pasadita
-- 15 vehículos con física de suspensión, daño, gasolina y modificaciones
+- 16 vehículos con física de suspensión, daño, gasolina y modificaciones
 - Historia de 6 capítulos, reputación, encargos y 8 carreras
 - Clima dinámico, noche y tormentas de arena
 - GPS con voz, winch, caravana, radio y modo foto

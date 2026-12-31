@@ -17,7 +17,7 @@ const curva=(pts,z)=>{let i=1;while(i<pts.length-1&&z>pts[i][0])i++;const a=pts[
 /* f: frente. l=faros, p=parrilla, c=calaveras, d=defensa, t=toma de cofre, s=salpicadera ancha en negro, a=accesorios */
 const BASE_=(m,o)=>{const a=AUTOS_[m];return{m_:m,R:a.R,W:a.W,tw:a.tw,wb:a.wb,z0:0,nose:a.nose,tail:a.tail,lift:0,w:Math.abs(a.L[0][0])/.72,rin:'aspa',...o}};
 const TROCAS=[
- BASE_('alacran',{n:'El Raizer',d:'Chasis tubular y dos plazas. Vuela en la arena.',m:900,tor:1.05,mu:1.12,est:[.78,.88,.8],turbo:1,ch:[[.31,.12,-.62]],hood:[0,.95,.35]}),
+ BASE_('alacran',{n:'El Alacrán',d:'Chasis tubular y dos plazas. Vuela en la arena.',m:900,tor:1.05,mu:1.12,est:[.78,.88,.8],turbo:1,ch:[[.31,.12,-.62]],hood:[0,.95,.35]}),
  BASE_('cuadrada',{n:'El Yipón',d:'Descapotable, corta y con dirección noble.',m:1500,tor:1.15,mu:1.07,est:[.6,.78,.85],ch:[[.36,.52,-.62]],hood:[0,1.05,.5]}),
  BASE_('grillo',{n:'El Cuatri',d:'Pasa por donde no pasa nadie.',m:380,tor:.74,mu:1.04,est:[.55,.7,.75],tipo:'moto',ch:[[0,.6,-.28]],hood:[0,1.02,.1]}),
  BASE_('vibora',{n:'La Trepadora',d:'Hecha para trepar piedras.',m:1750,tor:1.7,mu:1.2,est:[.72,1,1],rin:'cromo',ch:[[.42,.95,-.35]],hood:[0,1.62,.3]}),
@@ -31,7 +31,8 @@ const TROCAS=[
  BASE_('foranea',{n:'La Foránea',d:'Cómoda, alta y buena para subir a la sierra.',m:2050,tor:1.5,mu:1.1,est:[.72,.84,.82],rin:'cromo',lift:.09}),
  BASE_('esprinta',{n:'La Esprinta',d:'Le cabe media mudanza y el perro.',m:2400,tor:1.55,mu:.99,est:[.64,.6,.58],rin:'acero',lift:.07}),
  BASE_('tunda',{n:'La Tunda',d:'Con camper atrás. Jala, carga y da miedo.',m:2700,tor:2.1,mu:1.08,est:[.8,.8,.84],rin:'cromo',lift:.09}),
- BASE_('elfo',{n:'El Elfo',d:'De caja fría. Lento, pero nada le pesa.',m:4200,tor:3.5,mu:1.06,est:[.42,.6,.62],rin:'acero',lift:.06})];
+ BASE_('elfo',{n:'El Elfo',d:'De caja fría. Lento, pero nada le pesa.',m:4200,tor:3.5,mu:1.06,est:[.42,.6,.62],rin:'acero',lift:.06}),
+ BASE_('raizer',{n:'El Raizer',d:'Ligero, brincador y con suspensión para rato. Agárrate de la jaula.',m:760,tor:1.05,mu:1.14,est:[.8,.9,.86],rin:'aspa',ch:[[.31,.4,-.36]],bed:[-.85,-1.5,.44],techo:[1.24,1.02,1.4,-.17]})];
 /* tipos viejos a los nuevos, para lo que ya estaba estacionado en el mundo */
 const OM=[9,4,0,13,1,14,11,3,2,10,12,0];
 const COLORES=['original','#0b0c0e','#d3d5d6','#7b8086','#5a0c10','#12233a','#75654a','#28352a'],ORIG_='conic-gradient(#e8752c,#48692f,#3b3f44,#cbb48a,#e8752c)',fondoC=c=>c=='original'?ORIG_:c;
@@ -79,9 +80,11 @@ const mRueda=conMetal(lit(new T.MeshStandardMaterial({vertexColors:true,side:T.D
 const cacheT={};
 function modelo(k,d=TROCAS[k]){const id=k+'_'+d.R+'_'+d.W+'_'+d.rin;if(cacheT[id])return cacheT[id];const a=AUTOS_[d.m_],DR=[],L=a.L.map(([x,y,z])=>tinta(new T.SphereGeometry(d.tipo=='moto'?.05:.07,16,10).scale(1,1,.35).translate(x,y,z),'#fff')),C=a.C.map(([x,y,z])=>tinta(rbox(.11,.045,.02,x,y,z+.004,.008),'#fff'));
  for(const[x,y,z]of d.ch||[]){chofer(DR,x,y,z,2);if(d.tipo=='moto')for(const s of[-1,1])DR.push(...[tubo(V3(s*.09,y-.14,z),V3(s*.27,.4,z+.36),.08,.065,8),tubo(V3(s*.27,.4,z+.36),V3(s*.29,.0,z+.24),.06,.045,8)].map(q=>pz(q,'mezcla')))}
- return cacheT[id]={P:GEO_[d.m_],D:DR.length?unir(DR):null,L:unir(L),C:unir(C),R:rueda(d),RL:ruedaL(d),caja:[a.hw,a.nose,a.tail],al:a.al,hood:d.hood||cofre(GEO_[d.m_],a)}}
+ // techo de lámina con costillas y barra de luz para los que traen jaula abierta
+ const TE=[];if(d.techo){const[w,l,y,z]=d.techo;TE.push(pz(rbox(w,.022,l,0,y,z,.008),'grafito'));for(const x of[-.36,-.12,.12,.36])TE.push(pz(rbox(.06,.018,l*.86,x*w/1.2,y+.015,z,.007),'negro'));TE.push(pz(rbox(w*.62,.06,.06,0,y+.05,z+l/2-.05,.012),'negro'));for(let i=0;i<8;i++)L.push(tinta(rbox(.07,.036,.012,(i-3.5)*.09,y+.05,z+l/2-.015,.004),'#fff'))}
+ return cacheT[id]={P:GEO_[d.m_],D:DR.length?unir(DR):null,T:TE.length?unir(TE):null,L:unir(L),C:unir(C),R:rueda(d),RL:ruedaL(d),caja:[a.hw,a.nose,a.tail],al:a.al,hood:d.hood||cofre(GEO_[d.m_],a)}}
 /* cámara de cofre: justo arriba de la lámina, delante del parabrisas */
 function cofre(g,a){const p=g.attributes.position;let y=-9;const z=a.nose-.95;for(let i=0;i<p.count;i++)if(Math.abs(p.getX(i))<.35&&Math.abs(p.getZ(i)-z)<.25)y=Math.max(y,p.getY(i));return y>.95?[0,Math.min(y,1.25),a.nose+.05]:[0,y+.32,z]}
-function hacerTroca(k,color,d=TROCAS[k],aca=0){const M=modelo(k,d),g=new T.Group(),cu=new T.Group();g.add(cu);cu.position.y=d.lift;const A=(geo,m)=>{const q=new T.Mesh(geo||new T.BufferGeometry(),m);q.castShadow=q.receiveShadow=true;if(!geo)q.castShadow=false;cu.add(q);return q},pint=mAuto(d.m_,color,aca),chof=M.D?A(M.D,mPieza):new T.Object3D();const cuerpo=A(M.P,pint);A(M.L,mFaro).castShadow=false;const cala=A(M.C,nitido(mCala.clone()));cala.castShadow=false;
+function hacerTroca(k,color,d=TROCAS[k],aca=0){const M=modelo(k,d),g=new T.Group(),cu=new T.Group();g.add(cu);cu.position.y=d.lift;const A=(geo,m)=>{const q=new T.Mesh(geo||new T.BufferGeometry(),m);q.castShadow=q.receiveShadow=true;if(!geo)q.castShadow=false;cu.add(q);return q},pint=mAuto(d.m_,color,aca),chof=M.D?A(M.D,mPieza):new T.Object3D();const cuerpo=A(M.P,pint);if(M.T)A(M.T,mPieza);A(M.L,mFaro).castShadow=false;const cala=A(M.C,nitido(mCala.clone()));cala.castShadow=false;
  const F=d.wb/2,B=-d.wb/2,ru=[];for(let i=0;i<4;i++){const h=new T.Group(),sp=new T.Mesh(M.R,mRueda);sp.castShadow=sp.receiveShadow=true;h.add(sp);h.position.set((i%2?-1:1)*d.tw/2,YW,i<2?F:B);g.add(h);ru.push({h,sp})}
  g.userData={cuerpo,M,lej:0,chof,ru,pint,d,cala,caja:M.caja,hw:M.caja[0],al:M.al,hood:M.hood,k};scene.add(g);return g}
