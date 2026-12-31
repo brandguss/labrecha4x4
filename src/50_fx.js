@@ -34,7 +34,7 @@ function hacerPost(){
   vol*=st*.0085;
   /* haces de los faros por raymarching, con pasos concentrados cerca */
   float ha=0.;if(uFar>.01){float LF=min(D,48.);const int MF=22;float sf=LF/float(MF);for(int i=0;i<MF;i++){vec3 q=cp+r*(float(i)+g)*sf;ha+=(cono(q,uFa1)+cono(q,uFa2))*(.7+.5*sin(q.x*.9+uT*.7)*sin(q.z*.8-uT*.5));}ha*=sf*uFar*(.035+.05*uLlu+.07*uFo.x+.05*uFo.y);}float m=dot(r,uSol),ph=.05+.55*pow(max(m,0.),4.)+1.7*pow(max(m,0.),16.);
-  gl_FragColor=vec4(ao,vol*ph,D,ha);}`,u({uH:U.uH,uT:U.uT,uLlu:U.uLlu,uFo:U.uFo,uFaD:U.uFaD,uFa1:U.uFa1,uFa2:U.uFa2,uFar:U.uFar,tS:{value:null},mS:{value:null},uSol:U.uSol,fr:{value:0},pH:{value:1},rs:{value:new T.Vector2()}}));
+  gl_FragColor=vec4(ao,vol*ph,D,ha);}`,u({uH:U.uH,uT:U.uT,uLlu:U.uLlu,uFo:U.uFo,uFaD:U.uFaD,uFa1:U.uFa1,uFa2:U.uFa2,uFar:U.uFar,tS:{value:null},mS:{value:new T.Matrix4()},uSol:U.uSol,fr:{value:0},pH:{value:1},rs:{value:new T.Vector2()}}));
  PF=paso(`uniform sampler2D t;uniform vec2 dx;void main(){vec4 c=texture2D(t,v);vec3 s=vec3(0.);float w=0.;for(int i=-3;i<=3;i++){vec4 q=texture2D(t,v+dx*float(i));float k=exp(-float(i*i)*.14)*exp(-abs(q.b-c.b)/(c.b*.05+.12));s+=q.rga*k;w+=k;}s/=w;gl_FragColor=vec4(s.xy,c.b,s.z);}`,{t:{value:null},dx:{value:new T.Vector2()}});
  /* composición: oclusión + bruma con perspectiva aérea + rayos */
  PC=paso(GL_P+`uniform sampler2D t,tA;uniform vec3 uSol,sc,uFo;uniform float uNoc;void main(){vec4 c=texture2D(t,v);float d=texture2D(tD,v).r;vec4 a=texture2D(tA,v);vec3 P=mundo(v,d),r=P-cp;float D=length(r);r/=D;
