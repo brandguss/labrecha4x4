@@ -39,10 +39,10 @@ function hacerPost(){
  /* composición: oclusión + bruma con perspectiva aérea + rayos */
  PC=paso(GL_P+`uniform sampler2D t,tA;uniform vec3 uSol,sc,uFo;uniform float uNoc;void main(){vec4 c=texture2D(t,v);float d=texture2D(tD,v).r;vec4 a=texture2D(tA,v);vec3 P=mundo(v,d),r=P-cp;float D=length(r);r/=D;
   if(d<.99999){float lum=dot(c.rgb,vec3(.3,.6,.1));c.rgb*=mix(a.r,1.,.35*smoothstep(.6,2.5,lum));
-   float m=max(dot(r,uSol),0.);float f=1.-exp(-D*(.00088+uFo.x*.013+uFo.y*.017+uFo.z*.0007)*(.35+.65*exp(-max(P.y,0.)*.018)));
-   vec3 b=mix(vec3(.27,.27,.42),vec3(.74,.37,.19),pow(m,3.)*.8+.05);b=mix(b,vec3(.33,.35,.4)*(1.05-.35*uFo.z),clamp(uFo.z*.95+uFo.x*.55,0.,1.));b=mix(b,vec3(.66,.36,.17),min(uFo.y,1.)*.9);b*=mix(vec3(1.),vec3(.045,.065,.13),uNoc);c.rgb=mix(c.rgb,b,f);}
-  else{float k=clamp(uFo.x*.95+uFo.y*.97+uFo.z*.25,0.,1.)*exp(-max(r.y,0.)*max(6.-3.6*max(uFo.x,uFo.y),.6));vec3 b=mix(vec3(.33,.35,.4)*(1.05-.35*uFo.z),vec3(.66,.36,.17),min(uFo.y,1.)*.9);b*=mix(vec3(1.),vec3(.045,.065,.13),uNoc);c.rgb=mix(c.rgb,b,k);}
-  c.rgb+=sc*a.g*3.3+vec3(1.,.93,.8)*a.a*1.05;gl_FragColor=vec4(min(c.rgb,vec3(60.)),c.a);}`,u({t:{value:null},tA:{value:null},uSol:U.uSol,uFo:U.uFo,uNoc:U.uNoc,sc:{value:SOLC}}));
+   float m=max(dot(r,uSol),0.);float f=1.-exp(-D*(.00105+uFo.x*.013+uFo.y*.017+uFo.z*.0007)*(.35+.65*exp(-max(P.y,0.)*.018)));
+   vec3 b=mix(vec3(.43,.54,.68),vec3(.84,.85,.84),pow(m,3.)*.7+.05);b=mix(b,vec3(.5,.53,.56)*(1.05-.35*uFo.z),clamp(uFo.z*.95+uFo.x*.55,0.,1.));b=mix(b,vec3(.62,.46,.3),min(uFo.y,1.)*.9);b*=mix(vec3(1.),vec3(.045,.065,.13),uNoc);c.rgb=mix(c.rgb,b,f);}
+  else{float k=clamp(uFo.x*.95+uFo.y*.97+uFo.z*.25,0.,1.)*exp(-max(r.y,0.)*max(6.-3.6*max(uFo.x,uFo.y),.6));vec3 b=mix(vec3(.5,.53,.56)*(1.05-.35*uFo.z),vec3(.62,.46,.3),min(uFo.y,1.)*.9);b*=mix(vec3(1.),vec3(.045,.065,.13),uNoc);c.rgb=mix(c.rgb,b,k);}
+  c.rgb+=sc*a.g*.85+vec3(1.,.93,.8)*a.a*1.05;gl_FragColor=vec4(min(c.rgb,vec3(60.)),c.a);}`,u({t:{value:null},tA:{value:null},uSol:U.uSol,uFo:U.uFo,uNoc:U.uNoc,sc:{value:SOLC}}));
  PBr=paso(`uniform sampler2D t;uniform vec2 e;void main(){vec3 s=vec3(0.);for(int y=0;y<2;y++)for(int x=0;x<2;x++){vec3 c=min(texture2D(t,v+(vec2(x,y)*2.-1.)*e).rgb,vec3(9.));s+=c*smoothstep(1.1,3.2,max(c.r,max(c.g,c.b)));}gl_FragColor=vec4(s*.25,1.);}`,{t:{value:null},e:{value:new T.Vector2()}});
  PB=paso(`uniform sampler2D t;uniform vec2 dx;void main(){vec3 s=vec3(0.);float w=0.;for(int i=-6;i<=6;i++){float k=exp(-float(i*i)*.07);s+=texture2D(t,v+dx*float(i)*1.6).rgb*k;w+=k;}gl_FragColor=vec4(s/w,1.);}`,{t:{value:null},dx:{value:new T.Vector2()}});
  /* final: motion blur por velocidad (alfa 0 = nítido: trocas y rótulos), halo, ACES, etalonaje y grano */
@@ -61,12 +61,11 @@ function hacerPost(){
   if(noc>.001){float l=dot(c,vec3(.25,.65,.1)),mx_=max(c.r,max(c.g,c.b)),sat=(mx_-min(c.r,min(c.g,c.b)))/max(mx_,.001),k=noc*(1.-smoothstep(.12,.7,l))*(1.-smoothstep(.45,.8,sat)*step(c.b,c.r));c=mix(c,l*vec3(.52,.78,1.35),k*.72);c*=1.+.25*noc;}
   c=aces(c*(1.+fl*1.6+nb*.22));
   float L=dot(c,vec3(.2126,.7152,.0722));c=mix(c,vec3(L)*vec3(.9,1.,1.13),nb*.36);
-  c=mix(c,c*vec3(.8,.97,1.24)+vec3(-.004,.006,.02),(1.-smoothstep(0.,.42,L))*.75);      // sombras frías
-  c=mix(c,c*vec3(1.09,1.,.84),smoothstep(.35,.9,L)*.8);                                   // luces cálidas
-  c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,.8);c=mix(c,c*c*(3.-2.*c),.38);
-  vec2 q=(v-.5)*vec2(1.,.86);c*=1.-dot(q,q)*.62;
+  c=mix(c,c*vec3(.93,.99,1.07),(1.-smoothstep(0.,.35,L))*.6);c=mix(c,c*vec3(1.03,1.,.95),smoothstep(.35,.9,L)*.7);
+  c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.06);c=mix(c,c*c*(3.-2.*c),.3);
+  vec2 q=(v-.5)*vec2(1.,.86);c*=1.-dot(q,q)*.34;
   c=pow(max(c,0.),vec3(1./2.2));
-  float n=gr(floor(v*rs/mot)/907.+fract(tm*71.3))+gr(floor(v*rs/mot)/613.+fract(tm*37.)+.5)-1.;c+=n*.03*(1.1-L*.75);  // grano fino
+  float n=gr(floor(v*rs/mot)/907.+fract(tm*71.3))+gr(floor(v*rs/mot)/613.+fract(tm*37.)+.5)-1.;c+=n*.012;
   gl_FragColor=vec4(c,1.);}`,u({t:{value:null},tB:{value:null},pVP:{value:prevVP},ob:{value:0},fl:{value:0},nb:{value:0},bri:{value:1},noc:U.uNoc,ana:{value:1},got:{value:0},tN:{value:null},tm:{value:0},mot:{value:1},rs:{value:new T.Vector2()}}));
 }
 let W=0,Hp=0;

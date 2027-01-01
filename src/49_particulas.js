@@ -20,7 +20,7 @@ function hacerParticulas(){const g=new T.BufferGeometry();for(const[k,n]of[['p',
   if(vd.w>1.5&&vd.w<2.5){float r=length(p*vec2(1.,1.));a=smoothstep(.5,.1,r);gl_FragColor=vec4(vc*(2.+5.*smoothstep(.3,0.,r)),a*vd.y);return;}
   if(vd.w<.5){if(length(p)>.5)discard;float k=floor(ve.y*4.);vec4 q=texture2D(t,(p*.98+.5+vec2(mod(k,2.),floor(k*.5)))*.5);
    /* se deshilacha con la edad y se funde con el piso */
-   float er=ve.x*.62;a=smoothstep(er,er+.5,q.r)*smoothstep(-.12,.4,vh+(.5-gl_PointCoord.y)*vd.x*.9);
+   float er=ve.x*.62;a=.84*smoothstep(er,er+.5,q.r)*smoothstep(-.12,.4,vh+(.5-gl_PointCoord.y)*vd.x*.9);
    vec2 n=(q.gb-.5)*2.;n=n*G;vec3 nv=normalize(vec3(n.x,-n.y,.75)),sv=normalize((viewMatrix*vec4(uSol,0.)).xyz);float l=dot(nv,sv);
    vec3 L=am*(.72+.28*nv.y)+uSc*vs*(.28+1.25*smoothstep(-.35,1.,l)+f*1.5*(1.-q.r*.55));gl_FragColor=vec4(vc*L*(.72+.42*q.r),a*vd.y);return;}
   if(vd.w>2.5){p.y/=.28+.6*abs(sin(vd.z*2.3));a=smoothstep(.5,.4,length(p*vec2(1.,2.)));gl_FragColor=vec4(vc*(am+uSc*vs*(.8+f*2.)),a*vd.y);return;}
@@ -31,7 +31,7 @@ function pasoPart(dt){const vi=U.uVi.value*.35;for(let i=0;i<NP;i++){const q=i*4
   if(par.gr[i]>5&&par.p[j+1]<hAt(par.p[j],par.p[j+2])){if(w>1.5&&w<2.5&&par.v[j+1]<-1){par.v[j+1]*=-.35;par.p[j+1]+=.05}else par.vida[i]=0}
   par.d[q]+=par.cr[i]*dt*(w<.5?.45+t:1);par.e[i*2]=1-t;par.d[q+1]=par.tm[i]*(w<.5?Math.min(1,t*2.2):Math.min(1,t*4))*Math.min(1,(1-t)*14+.15);par.d[q+2]+=dt*(w>2.5?5:.22)*(i%2?1:-1)}
  const A=mPart.geometry.attributes;for(const k in A)A[k].needsUpdate=true;motas.visible=!agAb;motas.geometry.instanceCount=NMO*Math.min(1,canP())|0}
-const CPOL={tierra:[.74,.53,.36],arena:[.86,.65,.43],nieve:[.95,.97,1],sal:[.95,.92,.88],ceniza:[.25,.225,.215]};const cPolvo=CPOL.tierra,cArena=CPOL.arena,cLodo=[.15,.088,.048],cAgua=[.74,.75,.76],cHoja=[[.42,.4,.12],[.5,.34,.12],[.3,.34,.12]],R1=()=>Math.random()-.5;
+const CPOL={tierra:[.6,.5,.39],arena:[.74,.62,.47],nieve:[.95,.97,1],sal:[.95,.92,.88],ceniza:[.25,.225,.215]};const cPolvo=CPOL.tierra,cArena=CPOL.arena,cLodo=[.115,.078,.05],cAgua=[.74,.75,.76],cHoja=[[.42,.4,.12],[.5,.34,.12],[.3,.34,.12]],R1=()=>Math.random()-.5;
 /* lo que avienta cada llanta: v = velocidad de la troca, f = hacia dónde ve, int = qué tanto (las de atrás levantan más) */
 function polvoRueda(r,v,f,dt,int=1){const cP=canP();if(FX[7]&&(cl.moj>.22&&r.t!='nieve'||r.t=='agua')&&r.t){/* gotas y bruma */const s=Math.hypot(v.x,v.z),m=r.t=='agua'?1:cl.moj;if(s>3){const e=clamp((s-2)/16)*m*130*dt*int*denP*(TACTIL?.55:1),N=Math.floor(e)+(Math.random()<e%1?1:0),W_=.16;for(let i=N;i--;){const l=Math.random()<.5?-1:1,gi=Math.random();lanza(r.P.x+f.z*l*W_*Math.random()-f.x*.2,r.P.y+.05+gi*.3,r.P.z-f.x*l*W_*Math.random()-f.z*.2,v.x*.42-f.x*s*.3*gi+f.z*l*(.6+s*.09)*Math.random()+R1(),1.1+Math.random()*(1.6+s*.13),v.z*.42-f.z*s*.3*gi-f.x*l*(.6+s*.09)*Math.random()+R1(),.007+Math.random()**2*.02);if(Math.random()<.45)lanza(r.P.x+R1()*.3,r.P.y+.12,r.P.z+R1()*.3,v.x*.5+R1()*1.6,.7+Math.random()*(.8+s*.05),v.z*.5+R1()*1.6,1.12+Math.random()*.16)}}}
  const sp=Math.hypot(v.x,v.z),pat=r.pat,des=pat+r.lat*.8,R_=.42,x=r.P.x-f.x*R_*.6,y=r.P.y,z=r.P.z-f.z*R_*.6,n=k=>{const e=k*dt*int*cP*(TACTIL?.72:1);return Math.floor(e)+(Math.random()<e%1?1:0)},rem=v.x*v.x+v.z*v.z>1?.52:.12;
