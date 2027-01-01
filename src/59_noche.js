@@ -12,10 +12,10 @@ function hornearLuces(){const pon=(x,z,r,v)=>porCelda(x,z,r,(k,a,b)=>{const d=Ma
  for(const l of LAMP)pon(l.x+Math.cos(l.a)*.8,l.z-Math.sin(l.a)*.8,13,.8);
  for(const[id,r,v]of[['gas',20,1],['baile',44,.75],['taller',22,.95],['cochera',24,.95],['rancho',20,.35],['laguna',22,.5],['mina',16,.4],['campa',13,.9],['cabanas',22,.6],['puerto',34,.65],['hacienda',26,.7],['yonke',22,.4],['cumbre',10,.4]]){const l=lug(id);pon(l.x,l.z,r,v)}
  pon(36,226,24,.7)}
-function pasoNoche(dt){let o=AJ.hora=='noche'?1:AJ.hora=='tarde'?0:noche;if(AJ.hora=='auto'&&jugando){tHora-=dt;if(tHora<0){noOb=noOb?0:1;tHora=noOb?230:300;avisa(noOb?'Cae la noche':'Vuelve la tarde',2.4);if(noOb!=luz)$('bLuz').click()}o=noOb}
+function pasoNoche(dt){let o=AJ.hora=='noche'?1:AJ.hora=='tarde'?0:noche;if(AJ.hora=='auto'&&jugando){tHora-=dt;if(tHora<0){noOb=noOb?0:1;tHora=noOb?230:300;avisa(noOb?'Cae la noche':'Amanece',2.4);if(noOb!=luz)$('bLuz').click()}o=noOb}
  noche+=clamp(o-noche,-dt/9,dt/9);const n=noche*FX[1];U.uNoc.value=n;
  sol.color.lerp(LUNA,n);sol.intensity*=lerp(1,.27,n);SOLC.lerp(LUNA,n).multiplyScalar(lerp(1,.2,n));scene.environmentIntensity*=lerp(1,.36+.22*cl.nu,n)*(1+cl.ray*n*5*FX[9]);
- mFarola.emissiveIntensity=5*n*FX[2];LETR.forEach(m=>m.emissiveIntensity=n*.85);mFoco.emissiveIntensity*=1+n*1.1;mCala.emissiveIntensity=.4+n;
+ mFarola.emissiveIntensity=5*n*FX[2];mLuzV.emissiveIntensity=2.6*n;LETR.forEach(m=>m.emissiveIntensity=n*.85);mFoco.emissiveIntensity*=1+n*1.1;mCala.emissiveIntensity=.4+n;
  const on=luz?1:0,fw=V3(0,0,1).applyQuaternion(auto.q),iz=V3(1,0,0).applyQuaternion(auto.q),w=auto.d.w?auto.d.w*.72:.3,z=auto.d.nose+.1;U.uFar.value=on*FX[3]*(.35+.65*n);U.uFaD.value.copy(fw).addScaledVector(V3(0,1,0),-.055).normalize();U.uFa1.value.copy(auto.p).addScaledVector(fw,z).addScaledVector(iz,w).y+=.25;U.uFa2.value.copy(auto.p).addScaledVector(fw,z).addScaledVector(iz,-w).y+=.25;
  for(const[f,p]of[[faros,U.uFa1.value],[faroR,U.uFa2.value]]){f.intensity=on*FX[2]*lerp(110,300,n);f.position.copy(p);f.target.position.copy(p).addScaledVector(fw,18).y-=2.6}
  farolas.forEach(f=>f.visible=!!FX[4]);if(!FX[4])lluvia.visible=false;U.uRip.value=FX[6];U.uDes.value=FX[8];U.uRef.value=FX[10];U.uWet.value=FX[5]}
